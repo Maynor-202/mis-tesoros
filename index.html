@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b2b4a">
+<meta name="description" content="Mis Tesoros — Investigación bíblica personal. Guarda tus tesoros, notas y enlaces oficiales de jw.org.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>Mis Tesoros — Investigación personal</title>
+<style>
+:root{--azul:#0b2b4a;--azul2:#123a5f;--dorado:#d9a441;--blanco:#fff;--gris:#f4f6f8;--texto:#1d2b36}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--gris);color:var(--texto)}
+header{background:linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;padding:22px 16px 18px;text-align:center}
+header h1{margin:0;font-size:26px;letter-spacing:.3px}
+header p{margin:6px 0 0;opacity:.85;font-size:14px}
+.versiculo{margin-top:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px;font-size:13px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 3px 14px rgba(16,42,67,.08);margin-bottom:14px}
+h2{margin:0 0 10px;font-size:18px;color:var(--azul)}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 5px}
+input,textarea,select{width:100%;padding:11px;border:1px solid #cfd8e3;border-radius:10px;font-size:15px;font-family:inherit;background:#fff}
+textarea{min-height:90px;resize:vertical}
+button{border:0;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer}
+.primario{background:var(--azul);color:#fff;width:100%;margin-top:12px}
+.secundario{background:#eaf1f8;color:var(--azul);width:100%;margin-top:8px}
+.dorado{background:var(--dorado);color:#20303c;width:100%;margin-top:8px}
+.sugerencias{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:#eaf1f8;color:var(--azul);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;border:0}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.tab{flex:0 0 auto;background:#fff;border:1px solid #d7e0ea;color:var(--azul);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700}
+.tab.activa{background:var(--azul);color:#fff;border-color:var(--azul)}
+.contador{font-size:13px;color:#5b6b78;margin:0 2px 10px}
+.tesoro{border-left:5px solid var(--dorado);background:#fff;border-radius:12px;padding:12px;box-shadow:0 2px 8px rgba(16,42,67,.07);margin-bottom:10px}
+.tesoro h3{margin:0 0 4px;font-size:16px;color:var(--azul)}
+.tesoro .meta{font-size:12px;color:#5b6b78;margin-bottom:6px}
+.tesoro p{margin:6px 0;font-size:14px;white-space:pre-wrap}
+.enlace{display:inline-block;margin-top:6px;color:var(--azul);font-weight:700;text-decoration:none;font-size:13px}
+.acciones{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.mini{background:#eef3f8;color:var(--azul);padding:7px 10px;font-size:12px}
+.mini.rojo{background:#fdeaea;color:#a4262c}
+.vacio{text-align:center;color:#63717d;font-size:14px;padding:18px}
+footer{text-align:center;font-size:12px;color:#63717d;padding:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mis Tesoros</h1>
+  <p>Investigación bíblica personal</p>
+  <div class="versiculo">“Todo maestro… saca de su tesoro cosas nuevas y viejas.” — Mateo 13:52</div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Descubrir un tesoro</h2>
+    <label for="tema">Escribe un tema, pregunta o texto bíblico</label>
+    <input id="tema" placeholder="Ejemplo: El Reino de Dios, oración, Mateo 13">
+    <div class="sugerencias">
+      <button type="button" class="chip" data-tema="El Reino de Dios">El Reino de Dios</button>
+      <button type="button" class="chip" data-tema="Oración">Oración</button>
+      <button type="button" class="chip" data-tema="Fe">Fe</button>
+      <button type="button" class="chip" data-tema="Mateo 13">Mateo 13</button>
+      <button type="button" class="chip" data-tema="Tesoros espirituales">Tesoros espirituales</button>
+    </div>
+    <button type="button" class="primario" id="buscar">Buscar en jw.org</button>
+    <button type="button" class="secundario" id="buscarWol">Buscar en la Biblioteca en Línea</button>
+  </section>
+
+  <section class="card">
+    <h2>Agregar mi investigación</h2>
+    <label for="titulo">Tema o título</label>
+    <input id="titulo" placeholder="Ejemplo: Tesoros nuevos y viejos">
+    <label for="textoBase">Texto base</label>
+    <input id="textoBase" placeholder="Ejemplo: Mateo 13:52">
+    <label for="enlace">Enlace oficial de jw.org (opcional)</label>
+    <input id="enlace" placeholder="https://www.jw.org/…">
+    <label for="nota">Mi investigación o conclusión personal</label>
+    <textarea id="nota" placeholder="¿Qué aprendí? ¿Cómo puedo aplicarlo?"></textarea>
+    <label for="tipo">Clasificación</label>
+    <select id="tipo">
+      <option value="nuevo">Tesoro nuevo</option>
+      <option value="viejo">Tesoro viejo</option>
+      <option value="investigacion">Para investigar</option>
+      <option value="repaso">Para repasar</option>
+    </select>
+    <button type="button" class="dorado" id="guardar">Guardar tesoro</button>
+  </section>
+
+  <div class="tabs">
+    <button type="button" class="tab activa" data-filtro="todos">Todos</button>
+    <button type="button" class="tab" data-filtro="nuevo">Tesoro nuevo</button>
+    <button type="button" class="tab" data-filtro="viejo">Tesoro viejo</button>
+    <button type="button" class="tab" data-filtro="investigacion">Para investigar</button>
+    <button type="button" class="tab" data-filtro="repaso">Para repasar</button>
+  </div>
+
+  <p class="contador" id="contador"></p>
+  <section id="lista"></section>
+
+  <button type="button" class="secundario" id="exportar">Descargar respaldo de mis notas</button>
+  <button type="button" class="secundario" id="importarBtn">Importar un respaldo guardado</button>
+  <input type="file" id="importar" accept=".json,application/json" hidden>
+</main>
+
+<footer>
+  Esta aplicación organiza notas personales y enlaces oficiales. El contenido espiritual se abre directamente en jw.org.
+</footer>
+
+<script>
+const $=s=>document.querySelector(s);
+const lista=document.querySelector('#lista');
+const contador=document.querySelector('#contador');
+let filtro='todos';
+let tesoros=[];
+try{ tesoros=JSON.parse(localStorage.getItem('misTesoros')||'[]'); if(!Array.isArray(tesoros)) tesoros=[]; }catch(e){ tesoros=[]; }
+
+function guardarLocal(){ try{ localStorage.setItem('misTesoros',JSON.stringify(tesoros)); }catch(e){} }
+function normalizar(t){return t.trim().replace(/\s+/g,'+')}
+function buscarJW(){const q=normalizar(document.querySelector('#tema').value||'');if(!q)return alert('Escribe un tema para buscar.');window.open('https://www.jw.org/es/buscar?q='+encodeURIComponent(q),'_blank','noopener')}
+function buscarWOL(){const q=normalizar(document.querySelector('#tema').value||'');if(!q)return alert('Escribe un tema para buscar.');window.open('https://wol.jw.org/es/wol/s/r4/lp-s?q='+encodeURIComponent(q),'_blank','noopener')}
+document.querySelector('#buscar').onclick=buscarJW;
+document.querySelector('#buscarWol').onclick=buscarWOL;
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{document.querySelector('#tema').value=b.dataset.tema;buscarJW()});
+document.querySelector('#tema').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); buscarJW(); } });
+
+function etiqueta(t){return{ nuevo:'Tesoro nuevo', viejo:'Tesoro viejo', investigacion:'Para investigar', repaso:'Para repasar' }[t]||'Tesoro personal'}
+function color(t){return{ nuevo:'#2e7d32', viejo:'#8a6d1f', investigacion:'#1565c0', repaso:'#6a1b9a' }[t]||'#5b6b78'}
+function enlaceValido(u){
+  if(!u) return '';
+  try{ const p=new URL(u); if(p.protocol!=='https:'&&p.protocol!=='http:') return ''; return p.href; }catch(e){ return ''; }
+}
+
+function guardar(){
+  const titulo=document.querySelector('#titulo').value.trim();
+  const texto=document.querySelector('#textoBase').value.trim();
+  const enlace=document.querySelector('#enlace').value.trim();
+  const nota=document.querySelector('#nota').value.trim();
+  const tipo=document.querySelector('#tipo').value;
+  if(!titulo&&!texto&&!nota)return alert('Agrega al menos un tema, texto base o nota.');
+  if(enlace && !enlaceValido(enlace)) return alert('El enlace no parece válido. Escríbelo completo, por ejemplo: https://www.jw.org/…');
+  tesoros.unshift({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),titulo,texto,enlace,nota,tipo,fecha:new Date().toLocaleDateString('es-MX')});
+  guardarLocal();
+  document.querySelector('#titulo').value='';
+  document.querySelector('#textoBase').value='';
+  document.querySelector('#enlace').value='';
+  document.querySelector('#nota').value='';
+  pintar();
+}
+document.querySelector('#guardar').onclick=guardar;
+
+function pintar(){
+  lista.innerHTML='';
+  const visibles=tesoros.filter(t=>filtro==='todos'||t.tipo===filtro);
+  contador.textContent = tesoros.length===0 ? '' : (visibles.length+(visibles.length===1?' tesoro':' tesoros')+(filtro==='todos'?' en total':' en esta sección'));
+  if(!visibles.length){
+    lista.innerHTML='<div class="card vacio">Todavía no hay tesoros en esta sección.<br>Usa el buscador y guarda tus hallazgos personales.</div>';
+    return;
+  }
+  visibles.forEach(t=>{
+    const d=document.createElement('div');
+    d.className='tesoro';
+    const h=document.createElement('h3'); h.textContent=t.titulo||'Tesoro personal'; d.appendChild(h);
+    const meta=document.createElement('div'); meta.className='meta'; meta.style.color=color(t.tipo); meta.textContent=etiqueta(t.tipo)+' • '+(t.fecha||''); d.appendChild(meta);
+    if(t.texto){ const p=document.createElement('p'); const s=document.createElement('strong'); s.textContent='Texto base: '; p.appendChild(s); p.appendChild(document.createTextNode(t.texto)); d.appendChild(p); }
+    if(t.nota){ const p=document.createElement('p'); p.textContent=t.nota; d.appendChild(p); }
+    const url=enlaceValido(t.enlace);
+    if(url){ const a=document.createElement('a'); a.className='enlace'; a.href=url; a.target='_blank'; a.rel='noopener'; a.textContent='Abrir fuente oficial en jw.org'; d.appendChild(a); }
+    const acc=document.createElement('div'); acc.className='acciones';
+    const btn=document.createElement('button'); btn.type='button'; btn.className='mini rojo'; btn.textContent='Eliminar';
+    btn.onclick=()=>{ tesoros=tesoros.filter(x=>x.id!==t.id); guardarLocal(); pintar(); };
+    acc.appendChild(btn); d.appendChild(acc);
+    lista.appendChild(d);
+  });
+}
+
+document.querySelectorAll('.tab').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('activa'));
+    b.classList.add('activa');
+    filtro=b.dataset.filtro;
+    pintar();
+  };
+});
+
+document.querySelector('#exportar').onclick=()=>{
+  const blob=new Blob([JSON.stringify(tesoros,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='mis-tesoros-respaldo.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+
+const inputImportar=document.querySelector('#importar');
+document.querySelector('#importarBtn').onclick=()=>inputImportar.click();
+inputImportar.addEventListener('change',()=>{
+  const file=inputImportar.files&&inputImportar.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const datos=JSON.parse(reader.result);
+      if(!Array.isArray(datos)) throw new Error('formato');
+      const limpios=datos.filter(t=>t&&typeof t==='object').map((t,i)=>({
+        id:t.id||(Date.now()+'-'+i),
+        titulo:String(t.titulo||''), texto:String(t.texto||''),
+        enlace:String(t.enlace||''), nota:String(t.nota||''),
+        tipo:['nuevo','viejo','investigacion','repaso'].indexOf(t.tipo)>=0?t.tipo:'nuevo',
+        fecha:String(t.fecha||'')
+      }));
+      tesoros=limpios.concat(tesoros);
+      guardarLocal(); pintar();
+      alert('Respaldo importado: '+limpios.length+(limpios.length===1?' tesoro.':' tesoros.'));
+    }catch(e){ alert('No se pudo leer ese archivo de respaldo.'); }
+    inputImportar.value='';
+  };
+  reader.readAsText(file);
+});
+
+pintar();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+</script>
+</body>
+</html>
