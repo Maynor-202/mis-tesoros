@@ -39,23 +39,39 @@ button{border:0;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:
 .tesoro p{margin:6px 0;font-size:14px;white-space:pre-wrap}
 .enlace{display:inline-block;margin-top:6px;color:var(--azul-link);font-weight:700;text-decoration:none;font-size:13px}
 .enlace:hover{text-decoration:underline}
-.refpub{color:var(--azul-link);font-weight:700;text-decoration:none;cursor:pointer;border-bottom:1px dotted var(--azul-link)}
-.refpub:hover{text-decoration:underline}
+.refpub{color:#3a6ea5;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;cursor:pointer}
+.refpub:hover{color:#4a7ab5}
+mark.hl{background:#fff3a6;color:#000;font-weight:700;padding:0 2px;border-radius:2px}
+.versenum{color:#4a7ab5;font-weight:700}
 .acciones{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .mini{background:#eef3f8;color:var(--azul);padding:7px 10px;font-size:12px}
 .mini.rojo{background:#fdeaea;color:#a4262c}
 .vacio{text-align:center;color:#63717d;font-size:14px;padding:18px}
 footer{text-align:center;font-size:12px;color:#63717d;padding:16px}
 .estado{font-size:13px;margin-top:8px;color:#2e7d32;font-weight:600}
-.floating{position:fixed;inset:0;background:rgba(11,43,74,.45);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:12px}
+.floating{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
 .floating.abierto{display:flex}
-.float-card{background:#fff;border-radius:18px 18px 12px 12px;max-width:680px;width:100%;max-height:80vh;overflow:auto;padding:18px;box-shadow:0 -4px 24px rgba(0,0,0,.18)}
-.float-card h3{margin:0 0 8px;color:var(--azul);font-size:18px}
-.float-card .ref{font-size:13px;color:#5b6b78;margin-bottom:10px}
-.float-card p{font-size:15px;line-height:1.6;white-space:pre-wrap}
-.float-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.float-actions button{flex:1;min-width:120px}
-.cerrar{position:absolute;top:12px;right:12px;background:#eef3f8;color:var(--azul);border-radius:999px;width:36px;height:36px;font-size:18px}
+.float-card{background:#fff;border-radius:4px;max-width:420px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 8px 32px rgba(0,0,0,.35);border:1px solid #ccc}
+.float-head{background:#666;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
+.float-head button{background:#555;color:#fff;border-radius:2px;width:28px;height:28px;font-size:16px;padding:0}
+.float-tabs{background:#f2f2f2;display:flex;border-bottom:1px solid #ddd}
+.float-tabs button{flex:1;background:transparent;color:#4a7ab5;font-size:18px;padding:8px;border-radius:0}
+.float-tabs button.activa{background:#e6e6e6;color:#333}
+.float-body{padding:16px}
+.float-body h3{margin:0 0 6px;color:#4a7ab5;font-size:18px;font-weight:700}
+.float-body .ref{font-size:13px;color:#5b6b78;margin-bottom:10px}
+.float-body p{font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.7;color:#111;white-space:pre-wrap}
+.float-body .versenum{font-size:20px}
+.float-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;border-top:1px dotted #ccc;padding-top:12px}
+.float-actions button{flex:1;min-width:110px}
+.playbtn{background:#fff;border:1px solid #ccc;color:#333;border-radius:2px;width:36px;height:36px;font-size:16px}
+.audiobar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;padding:8px 12px;display:none;align-items:center;gap:10px;z-index:60;box-shadow:0 -2px 12px rgba(0,0,0,.12)}
+.audiobar.abierto{display:flex}
+.audiobar .titulo{font-size:13px;font-weight:700;color:#333;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.audiobar .tiempo{font-size:12px;color:#666}
+.progress{height:4px;background:#ddd;border-radius:2px;flex:2;min-width:80px}
+.progress i{display:block;height:100%;background:#4a7ab5;border-radius:2px;width:0%}
+.audiobar button{background:#fff;border:1px solid #ccc;border-radius:2px;padding:6px 8px;font-size:13px}
 </style>
 </head>
 <body>
@@ -126,17 +142,35 @@ footer{text-align:center;font-size:12px;color:#63717d;padding:16px}
 </footer>
 
 <div class="floating" id="floating">
-  <div class="float-card" style="position:relative">
-    <button type="button" class="cerrar" id="cerrarFloat">×</button>
-    <h3 id="floatTitulo">Texto</h3>
-    <div class="ref" id="floatRef"></div>
-    <p id="floatTexto"></p>
-    <div class="float-actions">
-      <button type="button" class="primario" id="floatEscuchar">🔊 Escuchar</button>
-      <button type="button" class="secundario" id="floatAbrir">Abrir en jw.org</button>
+  <div class="float-card">
+    <div class="float-head"><span>Pasaje bíblico citado</span><button type="button" id="cerrarFloat">×</button></div>
+    <div class="float-tabs">
+      <button type="button" class="activa" title="Pasaje bíblico citado">📖</button>
+      <button type="button" title="Notas de estudio y multimedia">◆</button>
+      <button type="button" title="Otras traducciones">≡</button>
+    </div>
+    <div class="float-body">
+      <h3 id="floatTitulo">Texto</h3>
+      <div class="ref" id="floatRef"></div>
+      <p id="floatTexto"></p>
+      <div class="float-actions">
+        <button type="button" class="playbtn" id="floatEscuchar">▶</button>
+        <button type="button" class="secundario" id="floatResaltar">Resaltar</button>
+        <button type="button" class="secundario" id="floatAbrir">Abrir en jw.org</button>
+      </div>
     </div>
   </div>
 </div>
+<div class="audiobar" id="audiobar">
+  <button type="button" id="audioPlay">▶</button>
+  <button type="button" id="audioBack">-5s</button>
+  <button type="button" id="audioFwd">+15s</button>
+  <div class="titulo" id="audioTitulo">Audio jw.org</div>
+  <div class="progress"><i id="audioProgress"></i></div>
+  <div class="tiempo" id="audioTiempo">0:00</div>
+  <button type="button" id="audioCerrar">×</button>
+</div>
+<audio id="jwAudio" preload="none"></audio>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -228,19 +262,54 @@ function abrirFloat(titulo,texto,url){
 }
 function cerrarFloat(){
   document.querySelector('#floating').classList.remove('abierto');
-  if(window.speechSynthesis) speechSynthesis.cancel();
 }
 document.querySelector('#cerrarFloat').onclick=cerrarFloat;
 document.querySelector('#floating').addEventListener('click',e=>{ if(e.target.id==='floating') cerrarFloat(); });
 document.querySelector('#floatAbrir').onclick=()=>{ if(floatData.url) window.open(floatData.url,'_blank','noopener'); };
+// Audio MP3 original de jw.org: para referencias bíblicas se intenta el MP3 del capítulo en jw.org CDN
+function jwAudioUrlForRef(ref){
+  // Mapa básico libro -> código jw.org para MP3 de capítulo (ejemplo Génesis)
+  const map={ 'Génesis':'Ge','Éxodo':'Ex','Levítico':'Le','Números':'Nu','Deuteronomio':'De','Josué':'Jos','Jueces':'Jue','Rut':'Ru','Mateo':'Mt','Marcos':'Mr','Lucas':'Lu','Juan':'Joh','Hechos':'Ac','Romanos':'Ro','Salmos':'Ps' };
+  const m=(ref||'').match(/^([A-Za-zÁÉÍÓÚáéíóúñÑ ]+?)\s+(\d+)/);
+  if(!m) return '';
+  const libro=m[1].trim(); const cap=m[2];
+  const code=map[libro];
+  if(!code) return '';
+  const capPad=('0'+cap).slice(-2);
+  // Patrón observado en jw.org CDN para Biblia en español (nwt_S)
+  return 'https://cfp2.jw-cdn.org/a/e75d65/1/o/nwt_S_'+code+'_'+capPad+'.mp3';
+}
+const jwAudio=document.querySelector('#jwAudio');
+const audiobar=document.querySelector('#audiobar');
+function fmtT(s){ if(!isFinite(s)||s<0) return '0:00'; const m=Math.floor(s/60); const ss=Math.floor(s%60); return m+':'+('0'+ss).slice(-2); }
+function mostrarAudioBar(titulo,src){
+  document.querySelector('#audioTitulo').textContent=titulo;
+  audiobar.classList.add('abierto');
+  if(src){ jwAudio.src=src; jwAudio.play().catch(()=>{}); document.querySelector('#audioPlay').textContent='❚❚'; }
+}
 document.querySelector('#floatEscuchar').onclick=()=>{
-  if(!('speechSynthesis' in window)){ alert('Tu navegador no soporta lectura en voz.'); return; }
-  speechSynthesis.cancel();
-  const txt=(floatData.titulo+' . '+floatData.texto).slice(0,1200);
-  const u=new SpeechSynthesisUtterance(txt);
-  u.lang='es-MX'; u.rate=0.95;
-  speechSynthesis.speak(u);
+  const src=jwAudioUrlForRef(floatData.titulo);
+  if(src){ mostrarAudioBar(floatData.titulo,src); document.querySelector('#floatEscuchar').textContent='❚❚'; }
+  else {
+    // Sin MP3 directo conocido: abrir jw.org para escuchar el audio original
+    if(floatData.url) window.open(floatData.url,'_blank','noopener');
+    else alert('Abre el enlace oficial para escuchar el audio original de jw.org.');
+  }
 };
+document.querySelector('#floatResaltar').onclick=()=>{
+  const p=document.querySelector('#floatTexto');
+  p.innerHTML='<mark class="hl">'+p.textContent+'</mark>';
+};
+jwAudio.addEventListener('timeupdate',()=>{
+  const pct=jwAudio.duration? (jwAudio.currentTime/jwAudio.duration*100):0;
+  document.querySelector('#audioProgress').style.width=pct+'%';
+  document.querySelector('#audioTiempo').textContent=fmtT(jwAudio.currentTime)+' / '+fmtT(jwAudio.duration);
+});
+jwAudio.addEventListener('ended',()=>{ document.querySelector('#audioPlay').textContent='▶'; document.querySelector('#floatEscuchar').textContent='▶'; });
+document.querySelector('#audioPlay').onclick=()=>{ if(jwAudio.paused){ jwAudio.play().catch(()=>{}); document.querySelector('#audioPlay').textContent='❚❚'; } else { jwAudio.pause(); document.querySelector('#audioPlay').textContent='▶'; } };
+document.querySelector('#audioBack').onclick=()=>{ jwAudio.currentTime=Math.max(0,jwAudio.currentTime-5); };
+document.querySelector('#audioFwd').onclick=()=>{ jwAudio.currentTime=Math.min(jwAudio.duration||0,jwAudio.currentTime+15); };
+document.querySelector('#audioCerrar').onclick=()=>{ jwAudio.pause(); audiobar.classList.remove('abierto'); };
 
 // Tap en referencias: abrir ventana flotante en vez de ir directo
 document.addEventListener('click',e=>{
