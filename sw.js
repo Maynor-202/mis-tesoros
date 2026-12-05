@@ -1,4 +1,4 @@
-const CACHE = 'mis-tesoros-v3';
+const CACHE = 'mis-tesoros-v4';
 const SHELL = [
   './',
   './index.html',

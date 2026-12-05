@@ -266,18 +266,27 @@ function cerrarFloat(){
 document.querySelector('#cerrarFloat').onclick=cerrarFloat;
 document.querySelector('#floating').addEventListener('click',e=>{ if(e.target.id==='floating') cerrarFloat(); });
 document.querySelector('#floatAbrir').onclick=()=>{ if(floatData.url) window.open(floatData.url,'_blank','noopener'); };
-// Audio MP3 original de jw.org: para referencias bíblicas se intenta el MP3 del capítulo en jw.org CDN
-function jwAudioUrlForRef(ref){
-  // Mapa básico libro -> código jw.org para MP3 de capítulo (ejemplo Génesis)
-  const map={ 'Génesis':'Ge','Éxodo':'Ex','Levítico':'Le','Números':'Nu','Deuteronomio':'De','Josué':'Jos','Jueces':'Jue','Rut':'Ru','Mateo':'Mt','Marcos':'Mr','Lucas':'Lu','Juan':'Joh','Hechos':'Ac','Romanos':'Ro','Salmos':'Ps' };
-  const m=(ref||'').match(/^([A-Za-zÁÉÍÓÚáéíóúñÑ ]+?)\s+(\d+)/);
+// Audio MP3 original de jw.org: se jala al momento desde la API oficial, no se guarda en la app
+const BOOK_NUM={ 'Génesis':'01','Éxodo':'02','Levítico':'03','Números':'04','Deuteronomio':'05','Josué':'06','Jueces':'07','Rut':'08','1 Samuel':'09','2 Samuel':'10','1 Reyes':'11','2 Reyes':'12','1 Crónicas':'13','2 Crónicas':'14','Esdras':'15','Nehemías':'16','Ester':'17','Job':'18','Salmos':'19','Proverbios':'20','Eclesiastés':'21','Cantares':'22','Isaías':'23','Jeremías':'24','Lamentaciones':'25','Ezequiel':'26','Daniel':'27','Oseas':'28','Joel':'29','Amós':'30','Abdías':'31','Jonás':'32','Miqueas':'33','Nahúm':'34','Habacuc':'35','Sofonías':'36','Ageo':'37','Zacarías':'38','Malaquías':'39','Mateo':'40','Marcos':'41','Lucas':'42','Juan':'43','Hechos':'44','Romanos':'45','1 Corintios':'46','2 Corintios':'47','Gálatas':'48','Efesios':'49','Filipenses':'50','Colosenses':'51','1 Tesalonicenses':'52','2 Tesalonicenses':'53','1 Timoteo':'54','2 Timoteo':'55','Tito':'56','Filemón':'57','Hebreos':'58','Santiago':'59','1 Pedro':'60','2 Pedro':'61','1 Juan':'62','2 Juan':'63','3 Juan':'64','Judas':'65','Apocalipsis':'66' };
+const BOOK_ABR={ 'Génesis':'Ge','Éxodo':'Ex','Levítico':'Le','Números':'Nu','Deuteronomio':'De','Josué':'Jos','Jueces':'Jue','Rut':'Ru','1 Samuel':'1Sa','2 Samuel':'2Sa','1 Reyes':'1Ki','2 Reyes':'2Ki','1 Crónicas':'1Ch','2 Crónicas':'2Ch','Esdras':'Ezr','Nehemías':'Ne','Ester':'Es','Job':'Job','Salmos':'Ps','Proverbios':'Pr','Eclesiastés':'Ec','Cantares':'Ca','Isaías':'Isa','Jeremías':'Jer','Lamentaciones':'La','Ezequiel':'Eze','Daniel':'Da','Oseas':'Ho','Joel':'Joe','Amós':'Am','Abdías':'Ob','Jonás':'Jon','Miqueas':'Mic','Nahúm':'Na','Habacuc':'Hab','Sofonías':'Zep','Ageo':'Hg','Zacarías':'Zec','Malaquías':'Mal','Mateo':'Mt','Marcos':'Mr','Lucas':'Lu','Juan':'Joh','Hechos':'Ac','Romanos':'Ro','1 Corintios':'1Co','2 Corintios':'47','Gálatas':'Ga','Efesios':'Eph','Filipenses':'Php','Colosenses':'Col','1 Tesalonicenses':'1Th','2 Tesalonicenses':'2Th','1 Timoteo':'1Ti','2 Timoteo':'2Ti','Tito':'Tit','Filemón':'Phm','Hebreos':'Heb','Santiago':'Jas','1 Pedro':'1Pe','2 Pedro':'2Pe','1 Juan':'1Jn','2 Juan':'2Jn','3 Juan':'3Jn','Judas':'Jude','Apocalipsis':'Re' };
+async function jwAudioUrlForRef(ref){
+  const m=(ref||'').match(/^(.+?)\s+(\d+)(?::(\d+))?/);
   if(!m) return '';
   const libro=m[1].trim(); const cap=m[2];
-  const code=map[libro];
-  if(!code) return '';
+  const num=BOOK_NUM[libro]; const abr=BOOK_ABR[libro];
+  if(!num||!abr) return '';
   const capPad=('0'+cap).slice(-2);
-  // Patrón observado en jw.org CDN para Biblia en español (nwt_S)
-  return 'https://cfp2.jw-cdn.org/a/e75d65/1/o/nwt_S_'+code+'_'+capPad+'.mp3';
+  const want='nwt_'+num+'_'+abr+'_S_'+capPad+'.mp3';
+  try{
+    const r=await fetch('https://b.jw-cdn.org/apis/pub-media/GETPUBMEDIALINKS?output=json&pub=nwt&fileformat=mp3&alllang=0&txtCMSLang=S&langwritten=S');
+    const j=await r.json();
+    const files=(j.files&&j.files.S)||{};
+    for(const k in files){
+      const arr=files[k];
+      for(const f of arr){ if(f.file&&f.file.url&&f.file.url.includes(want)) return f.file.url; }
+    }
+  }catch(e){}
+  return '';
 }
 const jwAudio=document.querySelector('#jwAudio');
 const audiobar=document.querySelector('#audiobar');
@@ -287,11 +296,12 @@ function mostrarAudioBar(titulo,src){
   audiobar.classList.add('abierto');
   if(src){ jwAudio.src=src; jwAudio.play().catch(()=>{}); document.querySelector('#audioPlay').textContent='❚❚'; }
 }
-document.querySelector('#floatEscuchar').onclick=()=>{
-  const src=jwAudioUrlForRef(floatData.titulo);
+document.querySelector('#floatEscuchar').onclick=async ()=>{
+  document.querySelector('#floatEscuchar').textContent='…';
+  const src=await jwAudioUrlForRef(floatData.titulo);
   if(src){ mostrarAudioBar(floatData.titulo,src); document.querySelector('#floatEscuchar').textContent='❚❚'; }
   else {
-    // Sin MP3 directo conocido: abrir jw.org para escuchar el audio original
+    document.querySelector('#floatEscuchar').textContent='▶';
     if(floatData.url) window.open(floatData.url,'_blank','noopener');
     else alert('Abre el enlace oficial para escuchar el audio original de jw.org.');
   }
