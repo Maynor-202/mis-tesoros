@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>Mis Tesoros — Investigación personal</title>
 <style>
-:root{--azul:#0b2b4a;--azul2:#123a5f;--dorado:#d9a441;--blanco:#fff;--gris:#f4f6f8;--texto:#1d2b36}
+:root{--azul:#0b2b4a;--azul2:#123a5f;--dorado:#d9a441;--blanco:#fff;--gris:#f4f6f8;--texto:#1d2b36;--azul-link:#2a6db4}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--gris);color:var(--texto)}
 header{background:linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;padding:22px 16px 18px;text-align:center}
@@ -22,7 +22,7 @@ main{max-width:760px;margin:0 auto;padding:16px}
 h2{margin:0 0 10px;font-size:18px;color:var(--azul)}
 label{display:block;font-size:13px;font-weight:600;margin:10px 0 5px}
 input,textarea,select{width:100%;padding:11px;border:1px solid #cfd8e3;border-radius:10px;font-size:15px;font-family:inherit;background:#fff}
-textarea{min-height:90px;resize:vertical}
+textarea{min-height:120px;resize:vertical}
 button{border:0;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer}
 .primario{background:var(--azul);color:#fff;width:100%;margin-top:12px}
 .secundario{background:#eaf1f8;color:var(--azul);width:100%;margin-top:8px}
@@ -37,12 +37,25 @@ button{border:0;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:
 .tesoro h3{margin:0 0 4px;font-size:16px;color:var(--azul)}
 .tesoro .meta{font-size:12px;color:#5b6b78;margin-bottom:6px}
 .tesoro p{margin:6px 0;font-size:14px;white-space:pre-wrap}
-.enlace{display:inline-block;margin-top:6px;color:var(--azul);font-weight:700;text-decoration:none;font-size:13px}
+.enlace{display:inline-block;margin-top:6px;color:var(--azul-link);font-weight:700;text-decoration:none;font-size:13px}
+.enlace:hover{text-decoration:underline}
+.refpub{color:var(--azul-link);font-weight:700;text-decoration:none;cursor:pointer;border-bottom:1px dotted var(--azul-link)}
+.refpub:hover{text-decoration:underline}
 .acciones{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .mini{background:#eef3f8;color:var(--azul);padding:7px 10px;font-size:12px}
 .mini.rojo{background:#fdeaea;color:#a4262c}
 .vacio{text-align:center;color:#63717d;font-size:14px;padding:18px}
 footer{text-align:center;font-size:12px;color:#63717d;padding:16px}
+.estado{font-size:13px;margin-top:8px;color:#2e7d32;font-weight:600}
+.floating{position:fixed;inset:0;background:rgba(11,43,74,.45);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:12px}
+.floating.abierto{display:flex}
+.float-card{background:#fff;border-radius:18px 18px 12px 12px;max-width:680px;width:100%;max-height:80vh;overflow:auto;padding:18px;box-shadow:0 -4px 24px rgba(0,0,0,.18)}
+.float-card h3{margin:0 0 8px;color:var(--azul);font-size:18px}
+.float-card .ref{font-size:13px;color:#5b6b78;margin-bottom:10px}
+.float-card p{font-size:15px;line-height:1.6;white-space:pre-wrap}
+.float-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.float-actions button{flex:1;min-width:120px}
+.cerrar{position:absolute;top:12px;right:12px;background:#eef3f8;color:var(--azul);border-radius:999px;width:36px;height:36px;font-size:18px}
 </style>
 </head>
 <body>
@@ -69,31 +82,35 @@ footer{text-align:center;font-size:12px;color:#63717d;padding:16px}
   </section>
 
   <section class="card">
-    <h2>Agregar mi investigación</h2>
-    <label for="titulo">Tema o título</label>
-    <input id="titulo" placeholder="Ejemplo: Tesoros nuevos y viejos">
-    <label for="textoBase">Texto base</label>
-    <input id="textoBase" placeholder="Ejemplo: Mateo 13:52">
-    <label for="enlace">Enlace oficial de jw.org (opcional)</label>
-    <input id="enlace" placeholder="https://www.jw.org/…">
-    <label for="nota">Mi investigación o conclusión personal</label>
-    <textarea id="nota" placeholder="¿Qué aprendí? ¿Cómo puedo aplicarlo?"></textarea>
-    <label for="tipo">Clasificación</label>
-    <select id="tipo">
-      <option value="nuevo">Tesoro nuevo</option>
-      <option value="viejo">Tesoro viejo</option>
-      <option value="investigacion">Para investigar</option>
-      <option value="repaso">Para repasar</option>
-    </select>
-    <button type="button" class="dorado" id="guardar">Guardar tesoro</button>
+    <h2>Pegar toda la investigación</h2>
+    <p style="font-size:13px;color:#5b6b78;margin:0 0 8px">Pega aquí todo lo que investigaste de una vez: título, texto base, enlaces oficiales de jw.org y tu conclusión personal. El sistema reconocerá los enlaces y referencias.</p>
+    <textarea id="pasteTodo" placeholder="Pega aquí toda la información que investigaste..."></textarea>
+    <button type="button" class="primario" id="separar">Separar automáticamente</button>
+    <div class="estado" id="estadoPaste"></div>
+    <div id="previewCard" style="display:none;margin-top:12px;border-top:1px solid #e3eaf2;padding-top:12px">
+      <label for="tipo">Clasificación</label>
+      <select id="tipo">
+        <option value="nuevo">Tesoro nuevo</option>
+        <option value="viejo">Tesoro viejo</option>
+        <option value="investigacion">Para investigar</option>
+        <option value="repaso">Para repasar</option>
+      </select>
+      <button type="button" class="dorado" id="guardar">Guardar tesoro</button>
+    </div>
   </section>
 
   <div class="tabs">
-    <button type="button" class="tab activa" data-filtro="todos">Todos</button>
+    <button type="button" class="tab activa" data-filtro="inicio">🏠 Inicio</button>
     <button type="button" class="tab" data-filtro="nuevo">Tesoro nuevo</button>
     <button type="button" class="tab" data-filtro="viejo">Tesoro viejo</button>
     <button type="button" class="tab" data-filtro="investigacion">Para investigar</button>
     <button type="button" class="tab" data-filtro="repaso">Para repasar</button>
+  </div>
+
+  <div id="inicioPanel" class="card" style="display:none">
+    <h2>Inicio</h2>
+    <p style="font-size:14px;color:#5b6b78">Aquí irán las funciones principales de Mis Tesoros. Por ahora puedes buscar en jw.org, pegar tu investigación y guardar tus tesoros.</p>
+    <p style="font-size:13px;color:#5b6b78">Total de tesoros guardados: <strong id="totalInicio">0</strong></p>
   </div>
 
   <p class="contador" id="contador"></p>
@@ -108,11 +125,24 @@ footer{text-align:center;font-size:12px;color:#63717d;padding:16px}
   Esta aplicación organiza notas personales y enlaces oficiales. El contenido espiritual se abre directamente en jw.org.
 </footer>
 
+<div class="floating" id="floating">
+  <div class="float-card" style="position:relative">
+    <button type="button" class="cerrar" id="cerrarFloat">×</button>
+    <h3 id="floatTitulo">Texto</h3>
+    <div class="ref" id="floatRef"></div>
+    <p id="floatTexto"></p>
+    <div class="float-actions">
+      <button type="button" class="primario" id="floatEscuchar">🔊 Escuchar</button>
+      <button type="button" class="secundario" id="floatAbrir">Abrir en jw.org</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const $=s=>document.querySelector(s);
 const lista=document.querySelector('#lista');
 const contador=document.querySelector('#contador');
-let filtro='todos';
+let filtro='inicio';
 let tesoros=[];
 try{ tesoros=JSON.parse(localStorage.getItem('misTesoros')||'[]'); if(!Array.isArray(tesoros)) tesoros=[]; }catch(e){ tesoros=[]; }
 
@@ -132,41 +162,207 @@ function enlaceValido(u){
   try{ const p=new URL(u); if(p.protocol!=='https:'&&p.protocol!=='http:') return ''; return p.href; }catch(e){ return ''; }
 }
 
+// --- Reconocimiento de enlaces y referencias ---
+function extractLinks(text){
+  const links=[];
+  const re=/https?:\/\/[^\s"'<>]+/gi;
+  let m;
+  while((m=re.exec(text))!==null){
+    let url=m[0].replace(/[.,;!?)]+$/,'');
+    const before=text.slice(Math.max(0,m.index-80),m.index);
+    const qm=before.match(/"([^"]{3,80})"\s*$/);
+    const title=qm?qm[1]:(url.includes('wol.jw.org')?'Biblioteca en Línea':'jw.org');
+    links.push({url,title});
+  }
+  return links;
+}
+function extractRefs(text){
+  const refs=[];
+  const patterns=[
+    /\((?:it|w\d{2,4}|ijwis|g\d{2,4}|od|ia|rr|mwb)[^)]*\)/gi,
+    /\b(?:Mateo|Marcos|Lucas|Juan|Hechos|Romanos|1 Corintios|2 Corintios|Gálatas|Efesios|Filipenses|Colosenses|1 Tesalonicenses|2 Tesalonicenses|1 Timoteo|2 Timoteo|Tito|Filemón|Hebreos|Santiago|1 Pedro|2 Pedro|1 Juan|2 Juan|3 Juan|Judas|Apocalipsis|Génesis|Éxodo|Levítico|Números|Deuteronomio|Josué|Jueces|Rut|1 Samuel|2 Samuel|1 Reyes|2 Reyes|1 Crónicas|2 Crónicas|Esdras|Nehemías|Ester|Job|Salmos|Proverbios|Eclesiastés|Cantares|Isaías|Jeremías|Lamentaciones|Ezequiel|Daniel|Oseas|Joel|Amós|Abdías|Jonás|Miqueas|Nahúm|Habacuc|Sofonías|Hageo|Zacarías|Malaquías)\s+\d+(?::\d+)?(?:-\d+)?/gi
+  ];
+  patterns.forEach(re=>{
+    let m;
+    while((m=re.exec(text))!==null){
+      const ref=m[0].trim();
+      if(refs.indexOf(ref)===-1) refs.push(ref);
+    }
+  });
+  return refs;
+}
+function wolUrlForRef(ref){
+  const clean=ref.replace(/[()]/g,'').trim();
+  return 'https://wol.jw.org/es/wol/s/r4/lp-s?q='+encodeURIComponent(clean);
+}
+function linkifyPub(text){
+  if(!text) return '';
+  // Escape HTML first, but keep refs/links detectable
+  let safe=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  // URLs first
+  safe=safe.replace(/https?:\/\/[^\s"'<>]+/gi, function(url){
+    const clean=url.replace(/[.,;!?)]+$/,'');
+    return '<a class="refpub" href="'+clean+'" target="_blank" rel="noopener" data-url="'+clean+'">'+clean+'</a>';
+  });
+  // Publication / verse refs in parentheses or standalone verse refs
+  safe=safe.replace(/\((?:it|w\d{2,4}|ijwis|g\d{2,4}|od|ia|rr|mwb)[^)]*\)/gi, function(ref){
+    const url=wolUrlForRef(ref);
+    return '<a class="refpub" href="'+url+'" target="_blank" rel="noopener" data-ref="'+ref.replace(/"/g,'&quot;')+'">'+ref+'</a>';
+  });
+  safe=safe.replace(/\b(?:Mateo|Marcos|Lucas|Juan|Hechos|Romanos|1 Corintios|2 Corintios|Gálatas|Efesios|Filipenses|Colosenses|1 Tesalonicenses|2 Tesalonicenses|1 Timoteo|2 Timoteo|Tito|Filemón|Hebreos|Santiago|1 Pedro|2 Pedro|1 Juan|2 Juan|3 Juan|Judas|Apocalipsis|Génesis|Éxodo|Levítico|Números|Deuteronomio|Josué|Jueces|Rut|1 Samuel|2 Samuel|1 Reyes|2 Reyes|1 Crónicas|2 Crónicas|Esdras|Nehemías|Ester|Job|Salmos|Proverbios|Eclesiastés|Cantares|Isaías|Jeremías|Lamentaciones|Ezequiel|Daniel|Oseas|Joel|Amós|Abdías|Jonás|Miqueas|Nahúm|Habacuc|Sofonías|Hageo|Zacarías|Malaquías)\s+\d+(?::\d+)?(?:-\d+)?/gi, function(ref){
+    const url=wolUrlForRef(ref);
+    return '<a class="refpub" href="'+url+'" target="_blank" rel="noopener" data-ref="'+ref+'">'+ref+'</a>';
+  });
+  return safe;
+}
+
+// --- Ventana flotante estilo jw.org ---
+let floatData={titulo:'',texto:'',url:''};
+function abrirFloat(titulo,texto,url){
+  floatData={titulo:titulo||'Texto',texto:texto||'',url:url||''};
+  document.querySelector('#floatTitulo').textContent=floatData.titulo;
+  document.querySelector('#floatRef').textContent=floatData.url?'Referencia / enlace oficial':'';
+  document.querySelector('#floatTexto').textContent=floatData.texto;
+  document.querySelector('#floatAbrir').style.display=floatData.url?'':'none';
+  document.querySelector('#floating').classList.add('abierto');
+}
+function cerrarFloat(){
+  document.querySelector('#floating').classList.remove('abierto');
+  if(window.speechSynthesis) speechSynthesis.cancel();
+}
+document.querySelector('#cerrarFloat').onclick=cerrarFloat;
+document.querySelector('#floating').addEventListener('click',e=>{ if(e.target.id==='floating') cerrarFloat(); });
+document.querySelector('#floatAbrir').onclick=()=>{ if(floatData.url) window.open(floatData.url,'_blank','noopener'); };
+document.querySelector('#floatEscuchar').onclick=()=>{
+  if(!('speechSynthesis' in window)){ alert('Tu navegador no soporta lectura en voz.'); return; }
+  speechSynthesis.cancel();
+  const txt=(floatData.titulo+' . '+floatData.texto).slice(0,1200);
+  const u=new SpeechSynthesisUtterance(txt);
+  u.lang='es-MX'; u.rate=0.95;
+  speechSynthesis.speak(u);
+};
+
+// Tap en referencias: abrir ventana flotante en vez de ir directo
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a.refpub');
+  if(!a) return;
+  // Si es enlace directo jw.org, dejar pasar; si es ref, abrir float
+  if(a.dataset.ref){
+    e.preventDefault();
+    const ref=a.dataset.ref;
+    const url=wolUrlForRef(ref);
+    abrirFloat(ref,'Toca Escuchar para oír la referencia, o abre el enlace oficial para leer el texto completo en jw.org.',url);
+  }
+});
+
+// --- Parseo de pegado completo ---
+let parsed=null;
+function parsePaste(text){
+  const raw=(text||'').trim();
+  if(!raw) return null;
+  const links=extractLinks(raw);
+  const refs=extractRefs(raw);
+  const lines=raw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  let titulo='';
+  let textoBase='';
+  let notaLines=[];
+  // Título: primera línea corta sin enlace y sin referencia larga
+  if(lines.length){
+    const first=lines[0];
+    if(first.length<=120 && !first.startsWith('http') && !extractLinks(first).length){
+      titulo=first.replace(/^["“]|["”]$/g,'');
+      lines.shift();
+    }
+  }
+  // Texto base: buscar referencia bíblica al inicio o línea corta con referencia
+  for(let i=0;i<Math.min(3,lines.length);i++){
+    const r=extractRefs(lines[i]);
+    if(r.length && lines[i].length<=120){
+      textoBase=r.join(', ');
+      lines.splice(i,1);
+      break;
+    }
+  }
+  // El resto es nota/investigación, quitando enlaces sueltos (se guardan aparte)
+  notaLines=lines.filter(l=>!l.startsWith('http'));
+  const nota=notaLines.join('\n');
+  const enlace=links.length?links[0].url:'';
+  return {titulo,texto:textoBase,enlace,nota,links,refs,tipo:'nuevo'};
+}
+document.querySelector('#separar').onclick=()=>{
+  const txt=document.querySelector('#pasteTodo').value;
+  parsed=parsePaste(txt);
+  const estado=document.querySelector('#estadoPaste');
+  if(!parsed){ estado.textContent='Pega primero la información.'; estado.style.color='#a4262c'; return; }
+  estado.style.color='#2e7d32';
+  estado.textContent='Separado: '+(parsed.titulo?'Título ✓ ':'')+(parsed.texto?'Texto base ✓ ':'')+(parsed.links.length?parsed.links.length+' enlace(s) ✓ ':'')+(parsed.refs.length?parsed.refs.length+' referencia(s) ✓':'');
+  document.querySelector('#previewCard').style.display='block';
+  // Vista previa rápida
+  const prev=document.createElement('div');
+  prev.style.cssText='font-size:13px;color:#5b6b78;margin-top:8px;white-space:pre-wrap';
+  prev.textContent=(parsed.titulo?parsed.titulo+'\n':'')+(parsed.texto?parsed.texto+'\n':'')+(parsed.nota?parsed.nota.slice(0,300):'');
+  const old=document.querySelector('#previewTexto');
+  if(old) old.remove();
+  prev.id='previewTexto';
+  document.querySelector('#previewCard').appendChild(prev);
+};
+
 function guardar(){
-  const titulo=document.querySelector('#titulo').value.trim();
-  const texto=document.querySelector('#textoBase').value.trim();
-  const enlace=document.querySelector('#enlace').value.trim();
-  const nota=document.querySelector('#nota').value.trim();
+  if(!parsed) return alert('Primero pega la información y toca Separar automáticamente.');
   const tipo=document.querySelector('#tipo').value;
-  if(!titulo&&!texto&&!nota)return alert('Agrega al menos un tema, texto base o nota.');
-  if(enlace && !enlaceValido(enlace)) return alert('El enlace no parece válido. Escríbelo completo, por ejemplo: https://www.jw.org/…');
-  tesoros.unshift({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),titulo,texto,enlace,nota,tipo,fecha:new Date().toLocaleDateString('es-MX')});
+  const t=parsed;
+  if(!t.titulo&&!t.texto&&!t.nota)return alert('Agrega al menos un tema, texto base o nota.');
+  tesoros.unshift({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),titulo:t.titulo,texto:t.texto,enlace:t.enlace,nota:t.nota,tipo:tipo,fecha:new Date().toLocaleDateString('es-MX'),links:t.links||[],refs:t.refs||[]});
   guardarLocal();
-  document.querySelector('#titulo').value='';
-  document.querySelector('#textoBase').value='';
-  document.querySelector('#enlace').value='';
-  document.querySelector('#nota').value='';
+  document.querySelector('#pasteTodo').value='';
+  document.querySelector('#previewCard').style.display='none';
+  document.querySelector('#estadoPaste').textContent='Tesoro guardado.';
+  parsed=null;
   pintar();
 }
 document.querySelector('#guardar').onclick=guardar;
 
 function pintar(){
   lista.innerHTML='';
-  const visibles=tesoros.filter(t=>filtro==='todos'||t.tipo===filtro);
-  contador.textContent = tesoros.length===0 ? '' : (visibles.length+(visibles.length===1?' tesoro':' tesoros')+(filtro==='todos'?' en total':' en esta sección'));
+  const inicioPanel=document.querySelector('#inicioPanel');
+  const totalInicio=document.querySelector('#totalInicio');
+  if(totalInicio) totalInicio.textContent=tesoros.length;
+  if(filtro==='inicio'){
+    inicioPanel.style.display='block';
+    contador.textContent='';
+    // En inicio mostrar todos los tesoros recientes también
+    const visibles=tesoros;
+    if(!visibles.length){
+      lista.innerHTML='<div class="card vacio">Todavía no hay tesoros.<br>Usa el buscador y pega tu investigación.</div>';
+      return;
+    }
+    renderLista(visibles);
+    return;
+  }
+  inicioPanel.style.display='none';
+  const visibles=tesoros.filter(t=>t.tipo===filtro);
+  contador.textContent = tesoros.length===0 ? '' : (visibles.length+(visibles.length===1?' tesoro':' tesoros')+' en esta sección');
   if(!visibles.length){
     lista.innerHTML='<div class="card vacio">Todavía no hay tesoros en esta sección.<br>Usa el buscador y guarda tus hallazgos personales.</div>';
     return;
   }
+  renderLista(visibles);
+}
+
+function renderLista(visibles){
   visibles.forEach(t=>{
     const d=document.createElement('div');
     d.className='tesoro';
     const h=document.createElement('h3'); h.textContent=t.titulo||'Tesoro personal'; d.appendChild(h);
     const meta=document.createElement('div'); meta.className='meta'; meta.style.color=color(t.tipo); meta.textContent=etiqueta(t.tipo)+' • '+(t.fecha||''); d.appendChild(meta);
-    if(t.texto){ const p=document.createElement('p'); const s=document.createElement('strong'); s.textContent='Texto base: '; p.appendChild(s); p.appendChild(document.createTextNode(t.texto)); d.appendChild(p); }
-    if(t.nota){ const p=document.createElement('p'); p.textContent=t.nota; d.appendChild(p); }
-    const url=enlaceValido(t.enlace);
-    if(url){ const a=document.createElement('a'); a.className='enlace'; a.href=url; a.target='_blank'; a.rel='noopener'; a.textContent='Abrir fuente oficial en jw.org'; d.appendChild(a); }
+    if(t.texto){ const p=document.createElement('p'); p.innerHTML='<strong>Texto base: </strong>'+linkifyPub(t.texto); d.appendChild(p); }
+    if(t.nota){ const p=document.createElement('p'); p.innerHTML=linkifyPub(t.nota); d.appendChild(p); }
+    // Enlaces oficiales reconocidos
+    const links=t.links&&t.links.length?t.links:(t.enlace?[{url:t.enlace,title:'jw.org'}]:[]);
+    links.forEach(l=>{
+      const url=enlaceValido(l.url);
+      if(url){ const a=document.createElement('a'); a.className='enlace'; a.href=url; a.target='_blank'; a.rel='noopener'; a.textContent='Abrir: '+(l.title||'jw.org'); d.appendChild(a); d.appendChild(document.createElement('br')); }
+    });
     const acc=document.createElement('div'); acc.className='acciones';
     const btn=document.createElement('button'); btn.type='button'; btn.className='mini rojo'; btn.textContent='Eliminar';
     btn.onclick=()=>{ tesoros=tesoros.filter(x=>x.id!==t.id); guardarLocal(); pintar(); };
@@ -208,7 +404,9 @@ inputImportar.addEventListener('change',()=>{
         titulo:String(t.titulo||''), texto:String(t.texto||''),
         enlace:String(t.enlace||''), nota:String(t.nota||''),
         tipo:['nuevo','viejo','investigacion','repaso'].indexOf(t.tipo)>=0?t.tipo:'nuevo',
-        fecha:String(t.fecha||'')
+        fecha:String(t.fecha||''),
+        links:Array.isArray(t.links)?t.links:[],
+        refs:Array.isArray(t.refs)?t.refs:[]
       }));
       tesoros=limpios.concat(tesoros);
       guardarLocal(); pintar();
