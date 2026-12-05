@@ -51,20 +51,22 @@ footer{text-align:center;font-size:12px;color:#63717d;padding:16px}
 .estado{font-size:13px;margin-top:8px;color:#2e7d32;font-weight:600}
 .floating{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
 .floating.abierto{display:flex}
-.float-card{background:#fff;border-radius:4px;max-width:420px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 8px 32px rgba(0,0,0,.35);border:1px solid #ccc}
-.float-head{background:#666;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
-.float-head button{background:#555;color:#fff;border-radius:2px;width:28px;height:28px;font-size:16px;padding:0}
+.float-card{background:#fff;border-radius:2px;max-width:380px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 6px 28px rgba(0,0,0,.4);border:1px solid #999}
+.float-head{background:#666;color:#fff;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;font-family:Arial,sans-serif}
+.float-head button{background:#555;color:#fff;border-radius:2px;width:26px;height:26px;font-size:15px;padding:0;line-height:1}
 .float-tabs{background:#f2f2f2;display:flex;border-bottom:1px solid #ddd}
-.float-tabs button{flex:1;background:transparent;color:#4a7ab5;font-size:18px;padding:8px;border-radius:0}
-.float-tabs button.activa{background:#e6e6e6;color:#333}
-.float-body{padding:16px}
-.float-body h3{margin:0 0 6px;color:#4a7ab5;font-size:18px;font-weight:700}
-.float-body .ref{font-size:13px;color:#5b6b78;margin-bottom:10px}
-.float-body p{font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.7;color:#111;white-space:pre-wrap}
-.float-body .versenum{font-size:20px}
-.float-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;border-top:1px dotted #ccc;padding-top:12px}
-.float-actions button{flex:1;min-width:110px}
-.playbtn{background:#fff;border:1px solid #ccc;color:#333;border-radius:2px;width:36px;height:36px;font-size:16px}
+.float-tabs button{flex:1;background:transparent;color:#4a7ab5;font-size:16px;padding:7px;border-radius:0;border-right:1px solid #e0e0e0}
+.float-tabs button.activa{background:#e8e8e8;color:#222}
+.float-body{padding:14px 16px 16px}
+.float-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.float-body h3{margin:0;color:#4a7ab5;font-size:17px;font-weight:700;font-family:Arial,sans-serif}
+.float-body .ref{font-size:12px;color:#777;margin:2px 0 8px}
+.float-body p{font-family:Georgia,"Times New Roman",serif;font-size:15px;line-height:1.65;color:#111;white-space:pre-wrap;margin:8px 0 0}
+.float-body .versenum{color:#4a7ab5;font-weight:700;font-size:22px;line-height:1}
+.dotted{border-top:1px dotted #bbb;margin:8px 0}
+.float-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;border-top:1px dotted #ccc;padding-top:10px}
+.float-actions button{flex:1;min-width:100px}
+.playbtn{background:#fff;border:1px solid #ccc;color:#333;border-radius:2px;width:34px;height:34px;font-size:14px;flex:0 0 auto;padding:0}
 .audiobar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;padding:8px 12px;display:none;align-items:center;gap:10px;z-index:60;box-shadow:0 -2px 12px rgba(0,0,0,.12)}
 .audiobar.abierto{display:flex}
 .audiobar .titulo{font-size:13px;font-weight:700;color:#333;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -150,11 +152,13 @@ footer{text-align:center;font-size:12px;color:#63717d;padding:16px}
       <button type="button" title="Otras traducciones">≡</button>
     </div>
     <div class="float-body">
-      <h3 id="floatTitulo">Texto</h3>
-      <div class="ref" id="floatRef"></div>
-      <p id="floatTexto"></p>
-      <div class="float-actions">
+      <div class="float-title-row">
+        <div><h3 id="floatTitulo">Texto</h3><div class="ref" id="floatRef"></div></div>
         <button type="button" class="playbtn" id="floatEscuchar">▶</button>
+      </div>
+      <div class="dotted"></div>
+      <p><span class="versenum" id="floatVersenum"></span><span id="floatTexto"></span></p>
+      <div class="float-actions">
         <button type="button" class="secundario" id="floatResaltar">Resaltar</button>
         <button type="button" class="secundario" id="floatAbrir">Abrir en jw.org</button>
       </div>
@@ -256,6 +260,8 @@ function abrirFloat(titulo,texto,url){
   floatData={titulo:titulo||'Texto',texto:texto||'',url:url||''};
   document.querySelector('#floatTitulo').textContent=floatData.titulo;
   document.querySelector('#floatRef').textContent=floatData.url?'Referencia / enlace oficial':'';
+  const vm=(floatData.titulo||'').match(/:\s*(\d+)/);
+  document.querySelector('#floatVersenum').textContent=vm?vm[1]+' ':'';
   document.querySelector('#floatTexto').textContent=floatData.texto;
   document.querySelector('#floatAbrir').style.display=floatData.url?'':'none';
   document.querySelector('#floating').classList.add('abierto');
@@ -296,15 +302,17 @@ function mostrarAudioBar(titulo,src){
   audiobar.classList.add('abierto');
   if(src){ jwAudio.src=src; jwAudio.play().catch(()=>{}); document.querySelector('#audioPlay').textContent='❚❚'; }
 }
-document.querySelector('#floatEscuchar').onclick=async ()=>{
-  document.querySelector('#floatEscuchar').textContent='…';
-  const src=await jwAudioUrlForRef(floatData.titulo);
-  if(src){ mostrarAudioBar(floatData.titulo,src); document.querySelector('#floatEscuchar').textContent='❚❚'; }
-  else {
-    document.querySelector('#floatEscuchar').textContent='▶';
-    if(floatData.url) window.open(floatData.url,'_blank','noopener');
-    else alert('Abre el enlace oficial para escuchar el audio original de jw.org.');
-  }
+document.querySelector('#floatEscuchar').onclick=()=>{
+  // Lee SOLO el texto citado que se ve en la ventana flotante
+  if(!('speechSynthesis' in window)){ alert('Tu navegador no soporta lectura en voz.'); return; }
+  if(speechSynthesis.speaking){ speechSynthesis.cancel(); document.querySelector('#floatEscuchar').textContent='▶'; return; }
+  speechSynthesis.cancel();
+  const txt=(floatData.titulo+' . '+floatData.texto).slice(0,1200);
+  const u=new SpeechSynthesisUtterance(txt);
+  u.lang='es-MX'; u.rate=0.95;
+  u.onend=()=>{ document.querySelector('#floatEscuchar').textContent='▶'; };
+  document.querySelector('#floatEscuchar').textContent='❚❚';
+  speechSynthesis.speak(u);
 };
 document.querySelector('#floatResaltar').onclick=()=>{
   const p=document.querySelector('#floatTexto');
